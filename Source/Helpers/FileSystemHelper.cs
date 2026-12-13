@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Threading.Tasks;
@@ -49,13 +50,14 @@ namespace TrayToolkit.Helpers
             if (srcFile.Length != dstFile.Length)
                 return false;
 
-            var length = (int)srcFile.Length;
-            var step = noOfComparedBytes == 0 ? 1 : length / noOfComparedBytes;
+            // long arithmetic: files over 2 GB must not overflow, and the step must never be 0 (endless loop for tiny files)
+            long length = srcFile.Length;
+            long step = noOfComparedBytes <= 0 ? 1 : Math.Max(1, length / noOfComparedBytes);
 
             using (var srcStream = srcFile.OpenRead())
             using (var dstStream = dstFile.OpenRead())
             {
-                for (int i = 0; i < length; i += step)
+                for (long i = 0; i < length; i += step)
                 {
                     srcStream.Seek(i, SeekOrigin.Begin);
                     dstStream.Seek(i, SeekOrigin.Begin);
