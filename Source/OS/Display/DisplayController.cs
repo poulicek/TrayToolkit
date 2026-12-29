@@ -38,20 +38,27 @@ namespace TrayToolkit.OS.Display
         /// <summary>
         /// Returns the monitor capabilities
         /// </summary>
-        public BrightnessInfo Capabilities { get; }
+        public BrightnessInfo Capabilities { get; } = new BrightnessInfo { Minimum = 0, Maximum = 100 };
 
 
 
         public DisplayController()
         {
             this.wmiDriver.BrightnessChanged += this.onWmiBrightnessChanged;
+        }
 
+
+        /// <summary>
+        /// Reads the initial brightness from the display (takes ~100 ms, so it is meant for a background thread)
+        /// </summary>
+        public void Initialize()
+        {
             bool isRead;
-            this.Capabilities = this.readCapabilities(out isRead);
+            var current = this.readCapabilities(out isRead).Current;
 
             if (isRead)
             {
-                this.cachedValue = Math.Min(100, (int)this.Capabilities.Current);
+                this.cachedValue = Math.Min(100, (int)current);
 
                 // looking for the built-in panel without delaying the startup
                 ThreadingHelper.DoAsync(() => this.wmiDriver.Start());
