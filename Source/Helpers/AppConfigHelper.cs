@@ -7,8 +7,22 @@ namespace TrayToolkit.Helpers
 {
     public static class AppConfigHelper
     {
-        private static string configPath = Path.Combine(FileSystemHelper.AppFolder, Assembly.GetEntryAssembly().GetName().Name + ".ini");
+        private static string configPath = getConfigPath();
         private static NameValueCollection cfg;
+
+
+        /// <summary>
+        /// The settings are stored next to the app, only the Store apps use the user's profile as their folder is read-only
+        /// </summary>
+        private static string getConfigPath()
+        {
+            var name = Assembly.GetEntryAssembly().GetName().Name;
+            var folder = FileSystemHelper.AppFolder.Contains("WindowsApps")
+                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), name)
+                : FileSystemHelper.AppFolder;
+
+            return Path.Combine(folder, name + ".ini");
+        }
 
 
         public static bool Exists()
@@ -67,6 +81,7 @@ namespace TrayToolkit.Helpers
 
         private static void save()
         {
+            Directory.CreateDirectory(Path.GetDirectoryName(configPath));
             IniHelper.WriteFile(configPath, cfg);
         }
     }
